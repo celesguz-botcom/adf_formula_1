@@ -36,6 +36,9 @@
 				},
 				{
 					"name": "select2"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -68,7 +71,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
-				"select1 aggregate(groupBy(date),",
+				"filter1 aggregate(groupBy(date),",
 				"     date_min = min(date)) ~> aggregate1",
 				"aggregate1 derive(date_sk = toInteger(toString(date_min, 'yyyyMMdd')),",
 				"          full_date = date_min,",
@@ -90,6 +93,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2",
+				"select1 filter(!isNull(date)) ~> filter1",
 				"select2 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
