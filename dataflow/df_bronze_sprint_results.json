@@ -6,11 +6,79 @@
 		},
 		"type": "MappingDataFlow",
 		"typeProperties": {
-			"sources": [],
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_sprint_results_csv",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
 			"sinks": [],
-			"transformations": [],
+			"transformations": [
+				{
+					"name": "select1"
+				},
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
-				""
+				"source(output(",
+				"          resultId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          grid as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          positionOrder as string,",
+				"          points as string,",
+				"          laps as string,",
+				"          time as string,",
+				"          milliseconds as string,",
+				"          fastestLap as string,",
+				"          fastestLapTime as string,",
+				"          statusId as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 select(mapColumn(",
+				"          resultId,",
+				"          raceId,",
+				"          driverId,",
+				"          constructorId,",
+				"          number,",
+				"          grid,",
+				"          position,",
+				"          positionText,",
+				"          positionOrder,",
+				"          points,",
+				"          laps,",
+				"          time,",
+				"          milliseconds,",
+				"          fastestLap,",
+				"          fastestLapTime,",
+				"          statusId",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 derive(resultId = toInteger(resultId),",
+				"          raceId = toInteger(raceId),",
+				"          driverId = toInteger(driverId),",
+				"          constructorId = toInteger(constructorId),",
+				"          number = toInteger(number),",
+				"          grid = toInteger(grid),",
+				"          position = toInteger(position),",
+				"          positionOrder = toInteger(positionOrder),",
+				"          points = toDecimal(points),",
+				"          laps = toInteger(laps),",
+				"          milliseconds = toLong(milliseconds),",
+				"          fastestLap = toInteger(fastestLap),",
+				"          statusId = toInteger(statusId)) ~> derivedColumn1"
 			]
 		}
 	}
