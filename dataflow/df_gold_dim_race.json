@@ -95,7 +95,7 @@
 				"          round_number as integer,",
 				"          race_name as string,",
 				"          race_date as date,",
-				"          race_time_utc as timestamp",
+				"          race_time_utc as string",
 				"     ),",
 				"     deletable:false,",
 				"     insertable:true,",
