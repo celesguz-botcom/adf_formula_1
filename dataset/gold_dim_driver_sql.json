@@ -32,7 +32,7 @@
 			},
 			{
 				"name": "driver_code",
-				"type": "char"
+				"type": "varchar"
 			},
 			{
 				"name": "forename",
