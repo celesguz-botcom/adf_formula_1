@@ -631,6 +631,686 @@
 			"dependsOn": []
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_circuit')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "silver_circuits_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "gold_dim_circuit_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          circuitId as integer,",
+						"          circuitRef as string,",
+						"          name as string,",
+						"          location as string,",
+						"          country as string,",
+						"          lat as double,",
+						"          lng as double,",
+						"          alt as integer,",
+						"          url as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          circuitId,",
+						"          circuitRef,",
+						"          name,",
+						"          location,",
+						"          country,",
+						"          lat,",
+						"          lng,",
+						"          alt",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(circuit_id = toInteger(circuitId),",
+						"          circuit_ref = trim(circuitRef),",
+						"          circuit_name = trim(name),",
+						"          location = trim(location),",
+						"          country = trim(country),",
+						"          latitude = toDecimal(lat),",
+						"          longitude = toDecimal(lng),",
+						"          altitude_m = toInteger(alt)) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          circuit_id,",
+						"          circuit_ref,",
+						"          circuit_name,",
+						"          location,",
+						"          country,",
+						"          latitude,",
+						"          longitude,",
+						"          altitude_m",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          circuit_sk as integer,",
+						"          circuit_id as integer,",
+						"          circuit_ref as string,",
+						"          circuit_name as string,",
+						"          location as string,",
+						"          country as string,",
+						"          latitude as decimal(9,6),",
+						"          longitude as decimal(9,6),",
+						"          altitude_m as integer",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_constructor')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "silver_constructors_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "gold_dim_constructor_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          constructorId as integer,",
+						"          constructorRef as string,",
+						"          name as string,",
+						"          nationality as string,",
+						"          url as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          constructorId,",
+						"          constructorRef,",
+						"          name,",
+						"          nationality",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(constructor_id = toInteger(constructorId),",
+						"          constructor_ref = trim(constructorRef),",
+						"          constructor_name = trim(name),",
+						"          nationality = trim(nationality)) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          constructor_id,",
+						"          constructor_ref,",
+						"          constructor_name,",
+						"          nationality",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          constructor_sk as integer,",
+						"          constructor_id as integer,",
+						"          constructor_ref as string,",
+						"          constructor_name as string,",
+						"          nationality as string",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_date')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "silver_races_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "gold_dim_date_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "aggregate1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						},
+						{
+							"name": "filter1"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          raceId as integer,",
+						"          year as integer,",
+						"          round as integer,",
+						"          circuitId as integer,",
+						"          name as string,",
+						"          date as date,",
+						"          time as string,",
+						"          url as string,",
+						"          fp1_date as date,",
+						"          fp1_time as string,",
+						"          fp2_date as date,",
+						"          fp2_time as string,",
+						"          fp3_date as date,",
+						"          fp3_time as string,",
+						"          quali_date as date,",
+						"          quali_time as string,",
+						"          sprint_date as date,",
+						"          sprint_time as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          date",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"filter1 aggregate(groupBy(date),",
+						"     date_min = min(date)) ~> aggregate1",
+						"aggregate1 derive(date_sk = toInteger(toString(date_min, 'yyyyMMdd')),",
+						"          full_date = date_min,",
+						"          year = toShort(year(date_min)),",
+						"          decade = concat(toString(toInteger(floor(year(date_min)/10)*10)), 's'),",
+						"          quarter = toByte(ceil(month(date_min)/3.0)),",
+						"          month = toByte(month(date_min)),",
+						"          month_name = toString(date_min, 'MMMM'),",
+						"          day_of_week = toString(date_min, 'EEEE')) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          date_sk,",
+						"          full_date,",
+						"          year,",
+						"          decade,",
+						"          quarter,",
+						"          month,",
+						"          month_name,",
+						"          day_of_week",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"select1 filter(!isNull(date)) ~> filter1",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          date_sk as integer,",
+						"          full_date as date,",
+						"          year as integer,",
+						"          decade as string,",
+						"          quarter as integer,",
+						"          month as integer,",
+						"          month_name as string,",
+						"          day_of_week as string",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError',",
+						"     mapColumn(",
+						"          date_sk,",
+						"          full_date,",
+						"          year,",
+						"          decade,",
+						"          quarter,",
+						"          month,",
+						"          month_name,",
+						"          day_of_week",
+						"     )) ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_driver')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "silver_drivers_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "gold_dim_driver_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          driverId as integer,",
+						"          driverRef as string,",
+						"          number as integer,",
+						"          code as string,",
+						"          forename as string,",
+						"          surname as string,",
+						"          dob as date,",
+						"          nationality as string,",
+						"          url as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          driverId,",
+						"          driverRef,",
+						"          number,",
+						"          code,",
+						"          forename,",
+						"          surname,",
+						"          dob,",
+						"          nationality",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(driver_id = toInteger(driverId),",
+						"          driver_ref = trim(driverRef),",
+						"          permanent_number = toShort(number),",
+						"          driver_code = trim(code),",
+						"          forename = trim(forename),",
+						"          surname = trim(surname),",
+						"          full_name = concat(trim(forename), ' ', trim(surname)),",
+						"          dob = dob,",
+						"          nationality = iif(isNull(nationality), 'Unknown', trim(nationality))) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          driver_id,",
+						"          driver_ref,",
+						"          permanent_number,",
+						"          driver_code,",
+						"          forename,",
+						"          surname,",
+						"          full_name,",
+						"          dob,",
+						"          nationality",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          driver_sk as integer,",
+						"          driver_id as integer,",
+						"          driver_ref as string,",
+						"          permanent_number as integer,",
+						"          driver_code as string,",
+						"          forename as string,",
+						"          surname as string,",
+						"          full_name as string,",
+						"          dob as date,",
+						"          nationality as string",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError',",
+						"     mapColumn(",
+						"          driver_id,",
+						"          driver_ref,",
+						"          permanent_number,",
+						"          driver_code,",
+						"          forename,",
+						"          surname,",
+						"          full_name,",
+						"          dob,",
+						"          nationality",
+						"     )) ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_race')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "silver_races_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "gold_dim_race_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						},
+						{
+							"name": "filter1"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          raceId as integer,",
+						"          year as integer,",
+						"          round as integer,",
+						"          circuitId as integer,",
+						"          name as string,",
+						"          date as date,",
+						"          time as string,",
+						"          url as string,",
+						"          fp1_date as date,",
+						"          fp1_time as string,",
+						"          fp2_date as date,",
+						"          fp2_time as string,",
+						"          fp3_date as date,",
+						"          fp3_time as string,",
+						"          quali_date as date,",
+						"          quali_time as string,",
+						"          sprint_date as date,",
+						"          sprint_time as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"filter1 select(mapColumn(",
+						"          raceId,",
+						"          year,",
+						"          round,",
+						"          name,",
+						"          date,",
+						"          time",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(race_id = toInteger(raceId),",
+						"          season_year = toShort(year),",
+						"          round_number = toByte(round),",
+						"          race_name = trim(name),",
+						"          race_date = date,",
+						"          race_time_utc = time) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          race_id,",
+						"          season_year,",
+						"          round_number,",
+						"          race_name,",
+						"          race_date,",
+						"          race_time_utc",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"source1 filter(!isNull(date)) ~> filter1",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          race_sk as integer,",
+						"          race_id as integer,",
+						"          season_year as integer,",
+						"          round_number as integer,",
+						"          race_name as string,",
+						"          race_date as date,",
+						"          race_time_utc as string",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError',",
+						"     mapColumn(",
+						"          race_id,",
+						"          season_year,",
+						"          round_number,",
+						"          race_name,",
+						"          race_date,",
+						"          race_time_utc",
+						"     )) ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_gold_dim_status')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "silver_status_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "gold_dim_status_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          statusId as integer,",
+						"          status as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          statusId,",
+						"          status",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(status_id = toInteger(statusId),",
+						"          status_description = trim(status),",
+						"          status_category = iif(lower(trim(status)) == 'finished', 'Finished', 'Other'),",
+						"          is_finished_flag = iif(lower(trim(status)) == 'finished', true(), false())) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          status_id,",
+						"          status_description,",
+						"          status_category,",
+						"          is_finished_flag",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          status_sk as integer,",
+						"          status_id as integer,",
+						"          status_description as string,",
+						"          status_category as string,",
+						"          is_finished_flag as boolean",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/df_silver_circuits')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
@@ -720,7 +1400,7 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_status')]",
+			"name": "[concat(parameters('factoryName'), '/df_silver_constructor_results')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -732,7 +1412,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "bronze_status_sql",
+								"referenceName": "bronze_constructor_results_sql",
 								"type": "DatasetReference"
 							},
 							"name": "source1"
@@ -741,7 +1421,7 @@
 					"sinks": [
 						{
 							"dataset": {
-								"referenceName": "silver_status_sql",
+								"referenceName": "silver_constructor_results_sql",
 								"type": "DatasetReference"
 							},
 							"name": "sink1"
@@ -757,7 +1437,10 @@
 					],
 					"scriptLines": [
 						"source(output(",
-						"          statusId as string,",
+						"          constructorResultsId as string,",
+						"          raceId as string,",
+						"          constructorId as string,",
+						"          points as string,",
 						"          status as string",
 						"     ),",
 						"     allowSchemaDrift: true,",
@@ -765,17 +1448,26 @@
 						"     isolationLevel: 'READ_UNCOMMITTED',",
 						"     format: 'table') ~> source1",
 						"source1 select(mapColumn(",
-						"          statusId,",
+						"          constructorResultsId,",
+						"          raceId,",
+						"          constructorId,",
+						"          points,",
 						"          status",
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(statusId = toInteger(trim(statusId)),",
+						"select1 derive(constructorResultsId = toInteger(trim(constructorResultsId)),",
+						"          raceId = toInteger(trim(raceId)),",
+						"          constructorId = toInteger(trim(constructorId)),",
+						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
 						"          status = iif(isNull(status), '', trim(status))) ~> derivedColumn1",
 						"derivedColumn1 sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
-						"          statusId as integer,",
+						"          constructorResultsId as integer,",
+						"          raceId as integer,",
+						"          constructorId as integer,",
+						"          points as decimal(10,2),",
 						"          status as string",
 						"     ),",
 						"     deletable:false,",
@@ -792,7 +1484,7 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_seasons')]",
+			"name": "[concat(parameters('factoryName'), '/df_silver_constructor_standings')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -804,7 +1496,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "bronze_seasons_sql",
+								"referenceName": "bronze_constructor_standings_sql",
 								"type": "DatasetReference"
 							},
 							"name": "source1"
@@ -813,7 +1505,7 @@
 					"sinks": [
 						{
 							"dataset": {
-								"referenceName": "silver_seasons_sql",
+								"referenceName": "silver_constructor_standings_sql",
 								"type": "DatasetReference"
 							},
 							"name": "sink1"
@@ -829,7 +1521,102 @@
 					],
 					"scriptLines": [
 						"source(output(",
-						"          year as string,",
+						"          constructorStandingsId as string,",
+						"          raceId as string,",
+						"          constructorId as string,",
+						"          points as string,",
+						"          position as string,",
+						"          positionText as string,",
+						"          wins as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          constructorStandingsId,",
+						"          raceId,",
+						"          constructorId,",
+						"          points,",
+						"          position,",
+						"          positionText,",
+						"          wins",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(constructorStandingsId = toInteger(trim(constructorStandingsId)),",
+						"          raceId = toInteger(trim(raceId)),",
+						"          constructorId = toInteger(trim(constructorId)),",
+						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
+						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
+						"          positionText = iif(isNull(positionText), '', trim(positionText)),",
+						"          wins = iif(isNull(wins) || trim(wins) == '', toInteger(null()), toInteger(trim(wins)))) ~> derivedColumn1",
+						"derivedColumn1 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          constructorStandingsId as integer,",
+						"          raceId as integer,",
+						"          constructorId as integer,",
+						"          points as decimal(10,2),",
+						"          position as integer,",
+						"          positionText as string,",
+						"          wins as integer",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_silver_constructors')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "silver"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "bronze_constructors_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "silver_constructors_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          constructorId as string,",
+						"          constructorRef as string,",
+						"          name as string,",
+						"          nationality as string,",
 						"          url as string",
 						"     ),",
 						"     allowSchemaDrift: true,",
@@ -837,18 +1624,119 @@
 						"     isolationLevel: 'READ_UNCOMMITTED',",
 						"     format: 'table') ~> source1",
 						"source1 select(mapColumn(",
-						"          year,",
+						"          constructorId,",
+						"          constructorRef,",
+						"          name,",
+						"          nationality,",
 						"          url",
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(year = toInteger(trim(year)),",
+						"select1 derive(constructorId = toInteger(trim(constructorId)),",
+						"          constructorRef = iif(isNull(constructorRef), '', trim(constructorRef)),",
+						"          name = iif(isNull(name), '', trim(name)),",
+						"          nationality = iif(isNull(nationality), '', trim(nationality)),",
 						"          url = iif(isNull(url), '', trim(url))) ~> derivedColumn1",
 						"derivedColumn1 sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
-						"          year as integer,",
+						"          constructorId as integer,",
+						"          constructorRef as string,",
+						"          name as string,",
+						"          nationality as string,",
 						"          url as string",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/df_silver_driver_standings')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "silver"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "bronze_driver_standings_sql",
+								"type": "DatasetReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "silver_driver_standings_sql",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          driverStandingsId as string,",
+						"          raceId as string,",
+						"          driverId as string,",
+						"          points as string,",
+						"          position as string,",
+						"          positionText as string,",
+						"          wins as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     format: 'table') ~> source1",
+						"source1 select(mapColumn(",
+						"          driverStandingsId,",
+						"          raceId,",
+						"          driverId,",
+						"          points,",
+						"          position,",
+						"          positionText,",
+						"          wins",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(driverStandingsId = toInteger(trim(driverStandingsId)),",
+						"          raceId = toInteger(trim(raceId)),",
+						"          driverId = toInteger(trim(driverId)),",
+						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
+						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
+						"          positionText = iif(isNull(positionText), '', trim(positionText)),",
+						"          wins = iif(isNull(wins) || trim(wins) == '', toInteger(null()), toInteger(trim(wins)))) ~> derivedColumn1",
+						"derivedColumn1 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          driverStandingsId as integer,",
+						"          raceId as integer,",
+						"          driverId as integer,",
+						"          points as decimal(10,2),",
+						"          position as integer,",
+						"          positionText as string,",
+						"          wins as integer",
 						"     ),",
 						"     deletable:false,",
 						"     insertable:true,",
@@ -949,462 +1837,6 @@
 						"          dob as date,",
 						"          nationality as string,",
 						"          url as string",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_constructors')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_constructors_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_constructors_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          constructorId as string,",
-						"          constructorRef as string,",
-						"          name as string,",
-						"          nationality as string,",
-						"          url as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          constructorId,",
-						"          constructorRef,",
-						"          name,",
-						"          nationality,",
-						"          url",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(constructorId = toInteger(trim(constructorId)),",
-						"          constructorRef = iif(isNull(constructorRef), '', trim(constructorRef)),",
-						"          name = iif(isNull(name), '', trim(name)),",
-						"          nationality = iif(isNull(nationality), '', trim(nationality)),",
-						"          url = iif(isNull(url), '', trim(url))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          constructorId as integer,",
-						"          constructorRef as string,",
-						"          name as string,",
-						"          nationality as string,",
-						"          url as string",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_races')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_races_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_races_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          raceId as string,",
-						"          year as string,",
-						"          round as string,",
-						"          circuitId as string,",
-						"          name as string,",
-						"          date as string,",
-						"          time as string,",
-						"          url as string,",
-						"          fp1_date as string,",
-						"          fp1_time as string,",
-						"          fp2_date as string,",
-						"          fp2_time as string,",
-						"          fp3_date as string,",
-						"          fp3_time as string,",
-						"          quali_date as string,",
-						"          quali_time as string,",
-						"          sprint_date as string,",
-						"          sprint_time as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          raceId,",
-						"          year,",
-						"          round,",
-						"          circuitId,",
-						"          name,",
-						"          date,",
-						"          time,",
-						"          url,",
-						"          fp1_date,",
-						"          fp1_time,",
-						"          fp2_date,",
-						"          fp2_time,",
-						"          fp3_date,",
-						"          fp3_time,",
-						"          quali_date,",
-						"          quali_time,",
-						"          sprint_date,",
-						"          sprint_time",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(raceId = toInteger(trim(raceId)),",
-						"          year = toInteger(trim(year)),",
-						"          round = toInteger(trim(round)),",
-						"          circuitId = toInteger(trim(circuitId)),",
-						"          name = iif(isNull(name), '', trim(name)),",
-						"          date = iif(isNull(date) || trim(date) == '', toDate(null()), toDate(trim(date), 'yyyy-MM-dd')),",
-						"          time = iif(isNull(time), '', trim(time)),",
-						"          url = iif(isNull(url), '', trim(url)),",
-						"          fp1_date = iif(isNull(fp1_date) || trim(fp1_date) == '', toDate(null()), toDate(trim(fp1_date), 'yyyy-MM-dd')),",
-						"          fp1_time = iif(isNull(fp1_time), '', trim(fp1_time)),",
-						"          fp2_date = iif(isNull(fp2_date) || trim(fp2_date) == '', toDate(null()), toDate(trim(fp2_date), 'yyyy-MM-dd')),",
-						"          fp2_time = iif(isNull(fp2_time), '', trim(fp2_time)),",
-						"          fp3_date = iif(isNull(fp3_date) || trim(fp3_date) == '', toDate(null()), toDate(trim(fp3_date), 'yyyy-MM-dd')),",
-						"          fp3_time = iif(isNull(fp3_time), '', trim(fp3_time)),",
-						"          quali_date = iif(isNull(quali_date) || trim(quali_date) == '', toDate(null()), toDate(trim(quali_date), 'yyyy-MM-dd')),",
-						"          quali_time = iif(isNull(quali_time), '', trim(quali_time)),",
-						"          sprint_date = iif(isNull(sprint_date) || trim(sprint_date) == '', toDate(null()), toDate(trim(sprint_date), 'yyyy-MM-dd')),",
-						"          sprint_time = iif(isNull(sprint_time), '', trim(sprint_time))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          raceId as integer,",
-						"          year as integer,",
-						"          round as integer,",
-						"          circuitId as integer,",
-						"          name as string,",
-						"          date as date,",
-						"          time as string,",
-						"          url as string,",
-						"          fp1_date as date,",
-						"          fp1_time as string,",
-						"          fp2_date as date,",
-						"          fp2_time as string,",
-						"          fp3_date as date,",
-						"          fp3_time as string,",
-						"          quali_date as date,",
-						"          quali_time as string,",
-						"          sprint_date as date,",
-						"          sprint_time as string",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_results')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_results_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_results_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          resultId as string,",
-						"          raceId as string,",
-						"          driverId as string,",
-						"          constructorId as string,",
-						"          number as string,",
-						"          grid as string,",
-						"          position as string,",
-						"          positionText as string,",
-						"          positionOrder as string,",
-						"          points as string,",
-						"          laps as string,",
-						"          time as string,",
-						"          milliseconds as string,",
-						"          fastestLap as string,",
-						"          rank as string,",
-						"          fastestLapTime as string,",
-						"          fastestLapSpeed as string,",
-						"          statusId as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          resultId,",
-						"          raceId,",
-						"          driverId,",
-						"          constructorId,",
-						"          number,",
-						"          grid,",
-						"          position,",
-						"          positionText,",
-						"          positionOrder,",
-						"          points,",
-						"          laps,",
-						"          time,",
-						"          milliseconds,",
-						"          fastestLap,",
-						"          rank,",
-						"          fastestLapTime,",
-						"          fastestLapSpeed,",
-						"          statusId",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(resultId = toInteger(trim(resultId)),",
-						"          raceId = toInteger(trim(raceId)),",
-						"          driverId = toInteger(trim(driverId)),",
-						"          constructorId = toInteger(trim(constructorId)),",
-						"          number = iif(isNull(number) || trim(number) == '', toInteger(null()), toInteger(trim(number))),",
-						"          grid = iif(isNull(grid) || trim(grid) == '', toInteger(null()), toInteger(trim(grid))),",
-						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
-						"          positionText = iif(isNull(positionText), '', trim(positionText)),",
-						"          positionOrder = toInteger(trim(positionOrder)),",
-						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
-						"          laps = iif(isNull(laps) || trim(laps) == '', toInteger(null()), toInteger(trim(laps))),",
-						"          time = iif(isNull(time), '', trim(time)),",
-						"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '', toLong(null()), toLong(trim(milliseconds))),",
-						"          fastestLap = iif(isNull(fastestLap) || trim(fastestLap) == '', toInteger(null()), toInteger(trim(fastestLap))),",
-						"          rank = iif(isNull(rank) || trim(rank) == '', toInteger(null()), toInteger(trim(rank))),",
-						"          fastestLapTime = iif(isNull(fastestLapTime), '', trim(fastestLapTime)),",
-						"          fastestLapSpeed = iif(isNull(fastestLapSpeed), '', trim(fastestLapSpeed)),",
-						"          statusId = iif(isNull(statusId) || trim(statusId) == '', toInteger(null()), toInteger(trim(statusId)))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          resultId as integer,",
-						"          raceId as integer,",
-						"          driverId as integer,",
-						"          constructorId as integer,",
-						"          number as integer,",
-						"          grid as integer,",
-						"          position as integer,",
-						"          positionText as string,",
-						"          positionOrder as integer,",
-						"          points as decimal(10,2),",
-						"          laps as integer,",
-						"          time as string,",
-						"          milliseconds as long,",
-						"          fastestLap as integer,",
-						"          rank as integer,",
-						"          fastestLapTime as string,",
-						"          fastestLapSpeed as string,",
-						"          statusId as integer",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_qualifying')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_qualifying_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_qualifying_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          qualifyId as string,",
-						"          raceId as string,",
-						"          driverId as string,",
-						"          constructorId as string,",
-						"          number as string,",
-						"          position as string,",
-						"          q1 as string,",
-						"          q2 as string,",
-						"          q3 as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          qualifyId,",
-						"          raceId,",
-						"          driverId,",
-						"          constructorId,",
-						"          number,",
-						"          position,",
-						"          q1,",
-						"          q2,",
-						"          q3",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(qualifyId = toInteger(trim(qualifyId)),",
-						"          raceId = toInteger(trim(raceId)),",
-						"          driverId = toInteger(trim(driverId)),",
-						"          constructorId = toInteger(trim(constructorId)),",
-						"          number = iif(isNull(number) || trim(number) == '', toInteger(null()), toInteger(trim(number))),",
-						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
-						"          q1 = iif(isNull(q1), '', trim(q1)),",
-						"          q2 = iif(isNull(q2), '', trim(q2)),",
-						"          q3 = iif(isNull(q3), '', trim(q3))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          qualifyId as integer,",
-						"          raceId as integer,",
-						"          driverId as integer,",
-						"          constructorId as integer,",
-						"          number as integer,",
-						"          position as integer,",
-						"          q1 as string,",
-						"          q2 as string,",
-						"          q3 as string",
 						"     ),",
 						"     deletable:false,",
 						"     insertable:true,",
@@ -1585,402 +2017,6 @@
 						"          time as string,",
 						"          duration as string,",
 						"          milliseconds as long",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_driver_standings')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_driver_standings_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_driver_standings_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          driverStandingsId as string,",
-						"          raceId as string,",
-						"          driverId as string,",
-						"          points as string,",
-						"          position as string,",
-						"          positionText as string,",
-						"          wins as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          driverStandingsId,",
-						"          raceId,",
-						"          driverId,",
-						"          points,",
-						"          position,",
-						"          positionText,",
-						"          wins",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(driverStandingsId = toInteger(trim(driverStandingsId)),",
-						"          raceId = toInteger(trim(raceId)),",
-						"          driverId = toInteger(trim(driverId)),",
-						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
-						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
-						"          positionText = iif(isNull(positionText), '', trim(positionText)),",
-						"          wins = iif(isNull(wins) || trim(wins) == '', toInteger(null()), toInteger(trim(wins)))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          driverStandingsId as integer,",
-						"          raceId as integer,",
-						"          driverId as integer,",
-						"          points as decimal(10,2),",
-						"          position as integer,",
-						"          positionText as string,",
-						"          wins as integer",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_constructor_standings')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_constructor_standings_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_constructor_standings_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          constructorStandingsId as string,",
-						"          raceId as string,",
-						"          constructorId as string,",
-						"          points as string,",
-						"          position as string,",
-						"          positionText as string,",
-						"          wins as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          constructorStandingsId,",
-						"          raceId,",
-						"          constructorId,",
-						"          points,",
-						"          position,",
-						"          positionText,",
-						"          wins",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(constructorStandingsId = toInteger(trim(constructorStandingsId)),",
-						"          raceId = toInteger(trim(raceId)),",
-						"          constructorId = toInteger(trim(constructorId)),",
-						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
-						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
-						"          positionText = iif(isNull(positionText), '', trim(positionText)),",
-						"          wins = iif(isNull(wins) || trim(wins) == '', toInteger(null()), toInteger(trim(wins)))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          constructorStandingsId as integer,",
-						"          raceId as integer,",
-						"          constructorId as integer,",
-						"          points as decimal(10,2),",
-						"          position as integer,",
-						"          positionText as string,",
-						"          wins as integer",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_constructor_results')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_constructor_results_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_constructor_results_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          constructorResultsId as string,",
-						"          raceId as string,",
-						"          constructorId as string,",
-						"          points as string,",
-						"          status as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          constructorResultsId,",
-						"          raceId,",
-						"          constructorId,",
-						"          points,",
-						"          status",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(constructorResultsId = toInteger(trim(constructorResultsId)),",
-						"          raceId = toInteger(trim(raceId)),",
-						"          constructorId = toInteger(trim(constructorId)),",
-						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
-						"          status = iif(isNull(status), '', trim(status))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          constructorResultsId as integer,",
-						"          raceId as integer,",
-						"          constructorId as integer,",
-						"          points as decimal(10,2),",
-						"          status as string",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/df_silver_sprint_results')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "silver"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "bronze_sprint_results_sql",
-								"type": "DatasetReference"
-							},
-							"name": "source1"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "silver_sprint_results_sql",
-								"type": "DatasetReference"
-							},
-							"name": "sink1"
-						}
-					],
-					"transformations": [
-						{
-							"name": "select1"
-						},
-						{
-							"name": "derivedColumn1"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          resultId as string,",
-						"          raceId as string,",
-						"          driverId as string,",
-						"          constructorId as string,",
-						"          number as string,",
-						"          grid as string,",
-						"          position as string,",
-						"          positionText as string,",
-						"          positionOrder as string,",
-						"          points as string,",
-						"          laps as string,",
-						"          time as string,",
-						"          milliseconds as string,",
-						"          fastestLap as string,",
-						"          fastestLapTime as string,",
-						"          statusId as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
-						"source1 select(mapColumn(",
-						"          resultId,",
-						"          raceId,",
-						"          driverId,",
-						"          constructorId,",
-						"          number,",
-						"          grid,",
-						"          position,",
-						"          positionText,",
-						"          positionOrder,",
-						"          points,",
-						"          laps,",
-						"          time,",
-						"          milliseconds,",
-						"          fastestLap,",
-						"          fastestLapTime,",
-						"          statusId",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> select1",
-						"select1 derive(resultId = toInteger(trim(resultId)),",
-						"          raceId = toInteger(trim(raceId)),",
-						"          driverId = toInteger(trim(driverId)),",
-						"          constructorId = toInteger(trim(constructorId)),",
-						"          number = iif(isNull(number) || trim(number) == '', toInteger(null()), toInteger(trim(number))),",
-						"          grid = iif(isNull(grid) || trim(grid) == '', toInteger(null()), toInteger(trim(grid))),",
-						"          position = iif(isNull(position) || trim(position) == '', toInteger(null()), toInteger(trim(position))),",
-						"          positionText = iif(isNull(positionText), '', trim(positionText)),",
-						"          positionOrder = toInteger(trim(positionOrder)),",
-						"          points = iif(isNull(points) || trim(points) == '', toDecimal(null()), toDecimal(trim(points))),",
-						"          laps = iif(isNull(laps) || trim(laps) == '', toInteger(null()), toInteger(trim(laps))),",
-						"          time = iif(isNull(time), '', trim(time)),",
-						"          milliseconds = iif(isNull(milliseconds) || trim(toString(milliseconds)) == '', toLong(null()), toLong(trim(toString(milliseconds)))),",
-						"          fastestLap = iif(isNull(fastestLap) || trim(fastestLap) == '', toInteger(null()), toInteger(trim(fastestLap))),",
-						"          fastestLapTime = iif(isNull(fastestLapTime), '', trim(fastestLapTime)),",
-						"          statusId = iif(isNull(statusId) || trim(statusId) == '', toInteger(null()), toInteger(trim(statusId)))) ~> derivedColumn1",
-						"derivedColumn1 sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          resultId as integer,",
-						"          raceId as integer,",
-						"          driverId as integer,",
-						"          constructorId as integer,",
-						"          number as integer,",
-						"          grid as integer,",
-						"          position as integer,",
-						"          positionText as string,",
-						"          positionOrder as integer,",
-						"          points as decimal(10,2),",
-						"          laps as integer,",
-						"          time as string,",
-						"          milliseconds as long,",
-						"          fastestLap as integer,",
-						"          fastestLapTime as string,",
-						"          statusId as integer",
 						"     ),",
 						"     deletable:false,",
 						"     insertable:true,",
