@@ -41,8 +41,7 @@
 			},
 			{
 				"name": "race_time_utc",
-				"type": "time",
-				"scale": 0
+				"type": "varchar"
 			}
 		],
 		"typeProperties": {
