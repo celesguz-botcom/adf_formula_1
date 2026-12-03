@@ -8142,7 +8142,7 @@
 						"     skipDuplicateMapOutputs: true,",
 						"     errorHandlingOption: 'allErrors',",
 						"     transactionCommit: 'single',",
-						"     reportSuccessOnError: false,",
+						"     reportSuccessOnError: true,",
 						"     mapColumn(",
 						"          result_id,",
 						"          race_sk,",
