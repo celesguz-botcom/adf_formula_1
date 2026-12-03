@@ -33,6 +33,9 @@
 				},
 				{
 					"name": "select2"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -60,7 +63,7 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> source1",
-				"source1 select(mapColumn(",
+				"filter1 select(mapColumn(",
 				"          raceId,",
 				"          year,",
 				"          round,",
@@ -86,6 +89,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2",
+				"source1 filter(!isNull(date)) ~> filter1",
 				"select2 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
