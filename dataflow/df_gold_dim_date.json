@@ -115,6 +115,7 @@
 				"     skipDuplicateMapOutputs: true,",
 				"     errorHandlingOption: 'stopOnFirstError',",
 				"     mapColumn(",
+				"          date_sk,",
 				"          full_date,",
 				"          year,",
 				"          decade,",
