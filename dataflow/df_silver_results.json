@@ -13,6 +13,34 @@
 						"type": "DatasetReference"
 					},
 					"name": "source1"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_races_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source2carreras"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_drivers_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source2piloto"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_constructors_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source2constructor"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_status_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source2status"
 				}
 			],
 			"sinks": [
@@ -22,6 +50,13 @@
 						"type": "DatasetReference"
 					},
 					"name": "sink1"
+				},
+				{
+					"dataset": {
+						"referenceName": "silver_quarantine_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink2cuarentena"
 				}
 			],
 			"transformations": [
@@ -30,6 +65,48 @@
 				},
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "lookupcarrera"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "lookuppiloto"
+				},
+				{
+					"name": "lookupconstructor"
+				},
+				{
+					"name": "lookupstatus"
+				},
+				{
+					"name": "select2carrera"
+				},
+				{
+					"name": "join1"
+				},
+				{
+					"name": "select2piloto"
+				},
+				{
+					"name": "select2constructor"
+				},
+				{
+					"name": "join2"
+				},
+				{
+					"name": "select2status"
+				},
+				{
+					"name": "join3"
+				},
+				{
+					"name": "split1"
+				},
+				{
+					"name": "derivedColumn3"
 				}
 			],
 			"scriptLines": [
@@ -57,6 +134,64 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> source1",
+				"source(output(",
+				"          raceId as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuitId as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          time as string,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as string,",
+				"          fp2_date as date,",
+				"          fp2_time as string,",
+				"          fp3_date as date,",
+				"          fp3_time as string,",
+				"          quali_date as date,",
+				"          quali_time as string,",
+				"          sprint_date as date,",
+				"          sprint_time as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2carreras",
+				"source(output(",
+				"          driverId as integer,",
+				"          driverRef as string,",
+				"          number as integer,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2piloto",
+				"source(output(",
+				"          constructorId as integer,",
+				"          constructorRef as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2constructor",
+				"source(output(",
+				"          statusId as integer,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source2status",
 				"source1 select(mapColumn(",
 				"          resultId,",
 				"          raceId,",
@@ -97,7 +232,88 @@
 				"          fastestLapTime = iif(isNull(fastestLapTime), '', trim(fastestLapTime)),",
 				"          fastestLapSpeed = iif(isNull(fastestLapSpeed), '', trim(fastestLapSpeed)),",
 				"          statusId = iif(isNull(statusId) || trim(statusId) == '', toInteger(null()), toInteger(trim(statusId)))) ~> derivedColumn1",
-				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"derivedColumn1, derivedColumn2 lookup(derivedColumn1@raceId == derivedColumn2@raceId,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookupcarrera",
+				"source2carreras derive(raceId = toInteger(byName('Race ID'))) ~> derivedColumn2",
+				"derivedColumn1, source2piloto lookup(derivedColumn1@driverId == source2piloto@driverId,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookuppiloto",
+				"derivedColumn1, source2constructor lookup(derivedColumn1@constructorId == source2constructor@constructorId,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookupconstructor",
+				"derivedColumn1, source2status lookup(derivedColumn1@statusId == source2status@statusId,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookupstatus",
+				"lookupcarrera select(mapColumn(",
+				"          resultId,",
+				"          raceId = derivedColumn1@raceId,",
+				"          driverId,",
+				"          constructorId,",
+				"          number,",
+				"          grid,",
+				"          position,",
+				"          positionText,",
+				"          positionOrder,",
+				"          points,",
+				"          laps,",
+				"          time = derivedColumn1@time,",
+				"          milliseconds,",
+				"          fastestLap,",
+				"          rank,",
+				"          fastestLapTime,",
+				"          fastestLapSpeed,",
+				"          statusId,",
+				"          raceId_encontrado = derivedColumn2@raceId",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2carrera",
+				"select2carrera, select2piloto join(select2carrera@resultId == select2piloto@resultId,",
+				"     joinType:'left',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join1",
+				"lookuppiloto select(mapColumn(",
+				"          resultId,",
+				"          driverId_encontrado = source2piloto@driverId",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2piloto",
+				"lookupconstructor select(mapColumn(",
+				"          resultId_constructor = resultId,",
+				"          constructorId_encontrado = source2constructor@constructorId",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2constructor",
+				"join1, select2constructor join(select2carrera@resultId == resultId_constructor,",
+				"     joinType:'left',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join2",
+				"lookupstatus select(mapColumn(",
+				"          resultId_status = resultId,",
+				"          statusId_encontrado = source2status@statusId",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select2status",
+				"join2, select2status join(select2carrera@resultId == resultId_status,",
+				"     joinType:'left',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join3",
+				"join3 split(!isNull(raceId_encontrado) && !isNull(driverId_encontrado) && !isNull(constructorId_encontrado) && !isNull(statusId_encontrado),",
+				"     disjoint: false) ~> split1@(validos, invalidos)",
+				"split1@invalidos derive(raw_result_id = toString(byName('resultId')),",
+				"          raw_race_id = toString(byName('raceId')),",
+				"          raw_driver_id = toString(byName('driverId')),",
+				"          raw_constructor_id = toString(byName('constructorId')),",
+				"          raw_points = toString(byName('points')),",
+				"          quarantine_reason = concat( iif(isNull(raceId_encontrado), 'Race ID no encontrado; ', ''), iif(isNull(driverId_encontrado), 'Driver ID no encontrado; ', ''), iif(isNull(constructorId_encontrado), 'Constructor ID no encontrado; ', ''), iif(isNull(statusId_encontrado), 'Status ID no encontrado', '') )) ~> derivedColumn3",
+				"split1@validos sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          resultId as integer,",
@@ -126,7 +342,28 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1",
+				"derivedColumn3 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          quarantine_id as long,",
+				"          raw_result_id as string,",
+				"          raw_race_id as string,",
+				"          raw_driver_id as string,",
+				"          raw_constructor_id as string,",
+				"          raw_points as string,",
+				"          quarantine_reason as string,",
+				"          {_source_file} as string,",
+				"          {_rejected_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink2cuarentena"
 			]
 		}
 	}
