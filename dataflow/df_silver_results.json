@@ -312,7 +312,8 @@
 				"          raw_driver_id = toString(byName('driverId')),",
 				"          raw_constructor_id = toString(byName('constructorId')),",
 				"          raw_points = toString(byName('points')),",
-				"          quarantine_reason = concat( iif(isNull(raceId_encontrado), 'Race ID no encontrado; ', ''), iif(isNull(driverId_encontrado), 'Driver ID no encontrado; ', ''), iif(isNull(constructorId_encontrado), 'Constructor ID no encontrado; ', ''), iif(isNull(statusId_encontrado), 'Status ID no encontrado', '') )) ~> derivedColumn3",
+				"          quarantine_reason = concat( iif(isNull(raceId_encontrado), 'Race ID no encontrado; ', ''), iif(isNull(driverId_encontrado), 'Driver ID no encontrado; ', ''), iif(isNull(constructorId_encontrado), 'Constructor ID no encontrado; ', ''), iif(isNull(statusId_encontrado), 'Status ID no encontrado', '') ),",
+				"          {_source_file} = 'results.csv') ~> derivedColumn3",
 				"split1@validos sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
@@ -363,7 +364,16 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink2cuarentena"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          raw_result_id,",
+				"          raw_race_id,",
+				"          raw_driver_id,",
+				"          raw_constructor_id,",
+				"          raw_points,",
+				"          quarantine_reason,",
+				"          {_source_file}",
+				"     )) ~> sink2cuarentena"
 			]
 		}
 	}
