@@ -141,7 +141,7 @@
 				"          rank,",
 				"          fastestLapTime,",
 				"          fastestLapSpeed,",
-				"          statusId = fastestLapSpeed",
+				"          statusId",
 				"     )) ~> sink1"
 			]
 		}
