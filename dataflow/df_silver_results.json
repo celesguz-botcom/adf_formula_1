@@ -107,6 +107,15 @@
 				},
 				{
 					"name": "derivedColumn3"
+				},
+				{
+					"name": "aggregate1"
+				},
+				{
+					"name": "aggregate2"
+				},
+				{
+					"name": "aggregate3"
 				}
 			],
 			"scriptLines": [
@@ -133,7 +142,8 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1",
+				"     query: 'SELECT DISTINCT * FROM bronze.results',",
+				"     format: 'query') ~> source1",
 				"source(output(",
 				"          raceId as integer,",
 				"          year as integer,",
@@ -272,7 +282,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2carrera",
-				"select2carrera, select2piloto join(select2carrera@resultId == select2piloto@resultId,",
+				"select2carrera, aggregate1 join(select2carrera@resultId == aggregate1@resultId,",
 				"     joinType:'inner',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
@@ -289,7 +299,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2constructor",
-				"join1, select2constructor join(select2carrera@resultId == resultId_constructor,",
+				"join1, aggregate2 join(select2carrera@resultId == resultId_constructor,",
 				"     joinType:'inner',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
@@ -300,7 +310,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2status",
-				"join2, select2status join(select2carrera@resultId == resultId_status,",
+				"join2, aggregate3 join(select2carrera@resultId == resultId_status,",
 				"     joinType:'inner',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
@@ -314,6 +324,12 @@
 				"          raw_points = toString(byName('points')),",
 				"          quarantine_reason = concat( iif(isNull(raceId_encontrado), 'Race ID no encontrado; ', ''), iif(isNull(driverId_encontrado), 'Driver ID no encontrado; ', ''), iif(isNull(constructorId_encontrado), 'Constructor ID no encontrado; ', ''), iif(isNull(statusId_encontrado), 'Status ID no encontrado', '') ),",
 				"          {_source_file} = 'results.csv') ~> derivedColumn3",
+				"select2piloto aggregate(groupBy(resultId),",
+				"     driverId_encontrado = first(driverId_encontrado)) ~> aggregate1",
+				"select2constructor aggregate(groupBy(resultId_constructor),",
+				"     constructorId_encontrado = first(constructorId_encontrado)) ~> aggregate2",
+				"select2status aggregate(groupBy(resultId_status),",
+				"     statusId_encontrado = first(statusId_encontrado)) ~> aggregate3",
 				"split1@validos sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
