@@ -236,7 +236,7 @@
 				"     multiple: false,",
 				"     pickup: 'any',",
 				"     broadcast: 'auto')~> lookupcarrera",
-				"source2carreras derive(raceId = toInteger(byName('Race ID'))) ~> derivedColumn2",
+				"source2carreras derive(raceId = toInteger(raceId)) ~> derivedColumn2",
 				"derivedColumn1, source2piloto lookup(derivedColumn1@driverId == source2piloto@driverId,",
 				"     multiple: false,",
 				"     pickup: 'any',",
