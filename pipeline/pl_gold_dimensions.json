@@ -97,6 +97,8 @@
 			{
 				"name": "Data flow4",
 				"type": "ExecuteDataFlow",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Data flow3",
