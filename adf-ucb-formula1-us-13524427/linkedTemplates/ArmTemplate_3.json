@@ -442,7 +442,7 @@
 						"          milliseconds = toInteger(milliseconds),",
 						"          fastestLap = toInteger(fastestLap),",
 						"          rank = toInteger(rank),",
-						"          statusId = toInteger(statusId)) ~> derivedColumn1",
+						"          statusId = toInteger(regexReplace(statusId, '[^0-9]', ''))) ~> derivedColumn1",
 						"derivedColumn1 sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
@@ -492,7 +492,7 @@
 						"          rank,",
 						"          fastestLapTime,",
 						"          fastestLapSpeed,",
-						"          statusId = fastestLapSpeed",
+						"          statusId",
 						"     )) ~> sink1"
 					]
 				}
@@ -1185,7 +1185,8 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
+						"     query: 'SELECT DISTINCT * FROM silver.drivers',",
+						"     format: 'query') ~> source1",
 						"source1 select(mapColumn(",
 						"          driverId,",
 						"          driverRef,",

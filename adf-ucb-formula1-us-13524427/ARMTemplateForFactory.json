@@ -585,6 +585,8 @@
 					{
 						"name": "Data flow1",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [],
 						"policy": {
 							"timeout": "0.12:00:00",
@@ -615,6 +617,8 @@
 					{
 						"name": "Data flow2",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow1",
@@ -652,6 +656,8 @@
 					{
 						"name": "Data flow3",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow2",
@@ -689,6 +695,8 @@
 					{
 						"name": "Data flow4",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow3",
@@ -726,6 +734,8 @@
 					{
 						"name": "Data flow5",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow4",
@@ -905,6 +915,8 @@
 					{
 						"name": "Data flow1",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [],
 						"policy": {
 							"timeout": "0.12:00:00",
@@ -935,6 +947,8 @@
 					{
 						"name": "Data flow2",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow1",
@@ -972,6 +986,8 @@
 					{
 						"name": "Data flow3",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow2",
@@ -1009,6 +1025,8 @@
 					{
 						"name": "Data flow4",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow3",
@@ -1046,6 +1064,8 @@
 					{
 						"name": "Data flow5",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow4",
@@ -1083,6 +1103,8 @@
 					{
 						"name": "Data flow6",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow5",
@@ -1162,6 +1184,8 @@
 					{
 						"name": "Data flow8",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow7",
@@ -1199,6 +1223,8 @@
 					{
 						"name": "Data flow9",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow8",
@@ -1236,6 +1262,8 @@
 					{
 						"name": "Data flow10",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow9",
@@ -1273,6 +1301,8 @@
 					{
 						"name": "Data flow11",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow10",
@@ -1310,6 +1340,8 @@
 					{
 						"name": "Data flow12",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow11",
@@ -1347,6 +1379,8 @@
 					{
 						"name": "Data flow13",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow12",
@@ -1384,6 +1418,8 @@
 					{
 						"name": "Data flow14",
 						"type": "ExecuteDataFlow",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Data flow13",
@@ -5866,7 +5902,7 @@
 						"          milliseconds = toInteger(milliseconds),",
 						"          fastestLap = toInteger(fastestLap),",
 						"          rank = toInteger(rank),",
-						"          statusId = toInteger(statusId)) ~> derivedColumn1",
+						"          statusId = toInteger(regexReplace(statusId, '[^0-9]', ''))) ~> derivedColumn1",
 						"derivedColumn1 sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
@@ -5916,7 +5952,7 @@
 						"          rank,",
 						"          fastestLapTime,",
 						"          fastestLapSpeed,",
-						"          statusId = fastestLapSpeed",
+						"          statusId",
 						"     )) ~> sink1"
 					]
 				}
@@ -6630,7 +6666,8 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
+						"     query: 'SELECT DISTINCT * FROM silver.drivers',",
+						"     format: 'query') ~> source1",
 						"source1 select(mapColumn(",
 						"          driverId,",
 						"          driverRef,",
@@ -8245,6 +8282,15 @@
 						},
 						{
 							"name": "derivedColumn3"
+						},
+						{
+							"name": "aggregate1"
+						},
+						{
+							"name": "aggregate2"
+						},
+						{
+							"name": "aggregate3"
 						}
 					],
 					"scriptLines": [
@@ -8271,7 +8317,8 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> source1",
+						"     query: 'SELECT DISTINCT * FROM bronze.results',",
+						"     format: 'query') ~> source1",
 						"source(output(",
 						"          raceId as integer,",
 						"          year as integer,",
@@ -8374,7 +8421,7 @@
 						"     multiple: false,",
 						"     pickup: 'any',",
 						"     broadcast: 'auto')~> lookupcarrera",
-						"source2carreras derive(raceId = toInteger(byName('Race ID'))) ~> derivedColumn2",
+						"source2carreras derive(raceId = toInteger(raceId)) ~> derivedColumn2",
 						"derivedColumn1, source2piloto lookup(derivedColumn1@driverId == source2piloto@driverId,",
 						"     multiple: false,",
 						"     pickup: 'any',",
@@ -8410,8 +8457,8 @@
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> select2carrera",
-						"select2carrera, select2piloto join(select2carrera@resultId == select2piloto@resultId,",
-						"     joinType:'left',",
+						"select2carrera, aggregate1 join(select2carrera@resultId == aggregate1@resultId,",
+						"     joinType:'inner',",
 						"     matchType:'exact',",
 						"     ignoreSpaces: false,",
 						"     broadcast: 'auto')~> join1",
@@ -8427,8 +8474,8 @@
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> select2constructor",
-						"join1, select2constructor join(select2carrera@resultId == resultId_constructor,",
-						"     joinType:'left',",
+						"join1, aggregate2 join(select2carrera@resultId == resultId_constructor,",
+						"     joinType:'inner',",
 						"     matchType:'exact',",
 						"     ignoreSpaces: false,",
 						"     broadcast: 'auto')~> join2",
@@ -8438,8 +8485,8 @@
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> select2status",
-						"join2, select2status join(select2carrera@resultId == resultId_status,",
-						"     joinType:'left',",
+						"join2, aggregate3 join(select2carrera@resultId == resultId_status,",
+						"     joinType:'inner',",
 						"     matchType:'exact',",
 						"     ignoreSpaces: false,",
 						"     broadcast: 'auto')~> join3",
@@ -8452,6 +8499,12 @@
 						"          raw_points = toString(byName('points')),",
 						"          quarantine_reason = concat( iif(isNull(raceId_encontrado), 'Race ID no encontrado; ', ''), iif(isNull(driverId_encontrado), 'Driver ID no encontrado; ', ''), iif(isNull(constructorId_encontrado), 'Constructor ID no encontrado; ', ''), iif(isNull(statusId_encontrado), 'Status ID no encontrado', '') ),",
 						"          {_source_file} = 'results.csv') ~> derivedColumn3",
+						"select2piloto aggregate(groupBy(resultId),",
+						"     driverId_encontrado = first(driverId_encontrado)) ~> aggregate1",
+						"select2constructor aggregate(groupBy(resultId_constructor),",
+						"     constructorId_encontrado = first(constructorId_encontrado)) ~> aggregate2",
+						"select2status aggregate(groupBy(resultId_status),",
+						"     statusId_encontrado = first(statusId_encontrado)) ~> aggregate3",
 						"split1@validos sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
